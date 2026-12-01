@@ -2,13 +2,14 @@
 import { managedConversion } from "./managed";
 import { Container, ContainerProxy } from "@cloudflare/containers";
 import { authorizeAudio, hashAudioCapability, randomToken, serveScopedAudio, type AudioAssemblyRequest } from "./audio-capabilities";
+import { CAPTURE_IDLE_TIMEOUT_MS } from "./idle-shutdown";
 
 export { ContainerProxy };
 type CaptureEnv = CaptureBindings;
 
 export class ArticleCaptureContainer extends Container<CaptureEnv> {
   defaultPort = 8080;
-  sleepAfter = "30s";
+  sleepAfter = CAPTURE_IDLE_TIMEOUT_MS / 1_000;
   envVars = { APP_ORIGIN: this.env.APP_ORIGIN };
 
   override async fetch(request: Request): Promise<Response> {

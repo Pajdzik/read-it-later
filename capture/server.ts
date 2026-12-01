@@ -117,5 +117,8 @@ export function createCaptureServer(appOrigin: string, execute = executeCapture,
   });
   server.requestTimeout = 5_000;
   server.headersTimeout = 5_000;
+  // A proxy that abandons a response can leave its socket open. Bound stalls
+  // while allowing the full ten-minute audio assembly window and streaming.
+  server.setTimeout(12 * 60_000);
   return server;
 }
