@@ -97,23 +97,26 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-        with:
-          version: 12.4.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-          cache: pnpm
-
+      # Use the Playwright image's Node runtime before setting up the pnpm cache.
       - name: Detect extension changes
         if: matrix.suite == 'extension'
         id: extension_changes
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           node scripts/ci-extension-changes.mjs
+
+      - name: Set up pnpm
+        if: matrix.suite != 'extension' || steps.extension_changes.outputs.run == 'true'
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 12.4.1
+
+      - name: Set up Node.js
+        if: matrix.suite != 'extension' || steps.extension_changes.outputs.run == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
 
       - name: Install dependencies
         if: matrix.suite != 'extension' || steps.extension_changes.outputs.run == 'true'
